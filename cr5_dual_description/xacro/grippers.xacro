@@ -6,7 +6,7 @@
 
   <!-- 根据type参数决定使用哪种夹爪 -->
   <xacro:if value="${selected_gripper_type == 'robotiq85'}">
-    <xacro:include filename="$(find robotiq_description)/xacro/2F85.xacro"/>
+    <xacro:include filename="$(find robotiq_gripper_description)/xacro/2F85.xacro"/>
     <xacro:Robotiq85 name="left"/>
     <xacro:Robotiq85 name="right"/>
     <joint name="left_gripper_fixed" type="fixed">

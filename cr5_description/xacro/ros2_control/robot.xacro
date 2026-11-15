@@ -71,7 +71,7 @@
         <xacro:ag2f120s_interfaces name=""/>
       </xacro:if>
       <xacro:if value="${selected_gripper_type == 'robotiq85'}">
-        <xacro:include filename="$(find robotiq_description)/xacro/ros2_control/2F85.xacro"/>
+        <xacro:include filename="$(find robotiq_gripper_description)/xacro/ros2_control/2F85.xacro"/>
         <xacro:robotiq_2f85_interfaces name=""/>
       </xacro:if>
     </xacro:unless>

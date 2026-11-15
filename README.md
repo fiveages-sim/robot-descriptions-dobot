@@ -259,7 +259,7 @@ See [cr5_description/README.md](cr5_description/README.md) for detailed instruct
 
 ### ROS2 Packages
 - `robot_common_launch` - Common launch files and utilities
-- `changingtek_description` / `robotiq_description` / `inspire_description` - Gripper models
+- `changingtek_description` / `robotiq_gripper_description` / `inspire_description` - Gripper models
 - `ros2_control` - Hardware abstraction and control
 - `ocs2_ros2` - Optimal control framework (optional, for MPC demos)
 
