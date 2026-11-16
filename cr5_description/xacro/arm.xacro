@@ -291,5 +291,14 @@
 			<axis xyz="0 0 1"/>
 			<limit lower="${-2*PI}" upper="${2*PI}" effort="300" velocity="${PI}"/>
 		</joint>
+
+		<!-- USD Link6/tcp: tool frame, Rz(+90 deg) from Link6, translate 0.
+		     This is the existing end-tool frame (not a new flange). -->
+		<link name="${prefix}tcp"/>
+		<joint name="${prefix}Link6-tcp" type="fixed">
+			<parent link="${prefix}Link6"/>
+			<child link="${prefix}tcp"/>
+			<origin xyz="0 0 0" rpy="0 0 ${PI/2}"/>
+		</joint>
 	</xacro:macro>
 </robot>

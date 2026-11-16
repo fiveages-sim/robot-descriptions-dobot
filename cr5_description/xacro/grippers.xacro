@@ -12,11 +12,11 @@
 	<xacro:property name="eef_fixed" value="$(arg eef_fixed_joints)"/>
 	<xacro:property name="kinematic_only" value="${str(eef_fixed).lower() == 'true'}"/>
 
-	<!-- 无夹爪：planning 需要在 Link6 上提供 OCS2 eeFrame -->
+	<!-- 无夹爪：planning 的 eef 落在已有工具系 tcp（Link6/tcp，Rz +90°）上。 -->
 	<xacro:if value="${selected_gripper_type == 'empty' and kinematic_only}">
 		<link name="eef"/>
 		<joint name="eef_joint" type="fixed">
-			<parent link="Link6"/>
+			<parent link="tcp"/>
 			<child link="eef"/>
 		</joint>
 	</xacro:if>
@@ -25,8 +25,9 @@
 	<xacro:if value="${selected_gripper_type == 'robotiq85'}">
 		<xacro:include filename="$(find robotiq_gripper_description)/xacro/2F85.xacro"/>
 		<xacro:Robotiq85 name="" kinematic_only="${kinematic_only}"/>
+		<!-- 单位姿挂在 tcp。tcp 已是 Link6 的 Rz(+90)。USD 不再叠一层 Rz。 -->
 		<joint name="gripper_fix" type="fixed">
-			<parent link="Link6"/>
+			<parent link="tcp"/>
 			<child link="gripper_base"/>
 		</joint>
 	</xacro:if>
@@ -34,10 +35,10 @@
 	<xacro:if value="${selected_gripper_type == 'AG2F90-C'}">
 		<xacro:include filename="$(find changingtek_description)/xacro/AG2F90-C.xacro"/>
 		<xacro:AG2F90-C name="" use_flange="true" kinematic_only="${kinematic_only}"/>
+		<!-- 夹爪自带 flange 零件。安装旋转用臂上已有的 tcp，不再叠一层 Rz。 -->
 		<joint name="gripper_fix" type="fixed">
-			<parent link="Link6"/>
+			<parent link="tcp"/>
 			<child link="flange"/>
-			<origin rpy="0 0 ${PI/2}"/>
 		</joint>
 	</xacro:if>
 
@@ -45,9 +46,8 @@
 		<xacro:include filename="$(find changingtek_description)/xacro/AG2F90-C.xacro"/>
 		<xacro:AG2F90-C name="" use_flange="true" pad="soft" kinematic_only="${kinematic_only}"/>
 		<joint name="gripper_fix" type="fixed">
-			<parent link="Link6"/>
+			<parent link="tcp"/>
 			<child link="flange"/>
-			<origin rpy="0 0 ${PI/2}"/>
 		</joint>
 
 		<xacro:unless value="${kinematic_only}">

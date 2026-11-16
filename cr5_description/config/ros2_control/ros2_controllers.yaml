@@ -32,7 +32,7 @@ gripper_controller:
   ros__parameters:
     joint: gripper_joint
     force_feedback_ratio: 0.1
-    force_threshold: 0.01
+    force_threshold: 0.5
 
 ocs2_arm_controller:
   ros__parameters:
@@ -68,4 +68,4 @@ ocs2_arm_controller:
     home_interpolation_type: doubles
 
     # Control parameters
-    home_1: [3.14, 0.0, -1.57, 0.0, 1.57, 0.0]
+    home_1: [0.0, 0.0, -1.57, 0.0, 1.57, 0.0]
