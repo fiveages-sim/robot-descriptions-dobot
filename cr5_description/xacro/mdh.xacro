@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+	<!-- Nominal CR5 geometry derived from the original URDF joint origins, not factory calibration.
+	     Rows J1–J6: [alpha_deg, a_mm, d_mm, theta_deg]. -->
+	<xacro:property name="cr5_nominal_mdh" value="${[
+		[  0,    0, 147,   0],
+		[ 90,    0,   0, -90],
+		[  0, -427,   0,   0],
+		[  0, -357, 141, -90],
+		[ 90,    0, 116,   0],
+		[-90,    0, 105,   0]
+	]}"/>
+
+	<xacro:macro name="cr5_joint_origin" params="index mdh_rows mdh_arg">
+		<xacro:property name="row" value="${mdh_rows[index - 1]}"/>
+		<xacro:property name="label" value="${mdh_arg + ' J' + str(index)}"/>
+		<xacro:if value="${len(row) != 4}">
+			<xacro:property name="invalid_row" value="${xacro.fatal(label + ': expected [alpha_deg, a_mm, d_mm, theta_deg]')}" lazy_eval="false"/>
+		</xacro:if>
+		<xacro:property name="alpha" value="${math.radians(float(row[0]))}"/>
+		<xacro:property name="a" value="${float(row[1]) * 0.001}"/>
+		<xacro:property name="d" value="${float(row[2]) * 0.001}"/>
+		<xacro:property name="theta" value="${math.radians(float(row[3]))}"/>
+		<xacro:if value="${not (math.isfinite(alpha) and math.isfinite(a) and math.isfinite(d) and math.isfinite(theta))}">
+			<xacro:property name="invalid_number" value="${xacro.fatal(label + ': all MDH parameters must be finite numbers')}" lazy_eval="false"/>
+		</xacro:if>
+
+		<!-- CR5-aligned Craig MDH: Rx(alpha) Tx(a) Rz(theta) Tz(d).
+		     The URDF joint contributes the runtime Rz(q) on local +Z.
+		     The fixed transform is an absolute replacement, not a TF delta. -->
+		<xacro:property name="sa" value="${math.sin(alpha)}"/>
+		<xacro:property name="ca" value="${math.cos(alpha)}"/>
+		<xacro:property name="st" value="${math.sin(theta)}"/>
+		<xacro:property name="ct" value="${math.cos(theta)}"/>
+		<!-- Convert Rx(alpha) Rz(theta) to URDF's Rz(yaw) Ry(pitch) Rx(roll).
+		     At gimbal lock choose yaw=0 and keep the observable angle in roll. -->
+		<xacro:property name="cp" value="${math.hypot(ct, ca * st)}"/>
+		<xacro:property name="roll" value="${math.atan2(sa * ct, ca) if cp > 1e-12 else math.atan2(sa, ca * ct)}"/>
+		<xacro:property name="pitch" value="${math.atan2(-sa * st, cp)}"/>
+		<xacro:property name="yaw" value="${math.atan2(ca * st, ct) if cp > 1e-12 else 0}"/>
+		<origin xyz="${a} ${-d * sa} ${d * ca}" rpy="${roll} ${pitch} ${yaw}"/>
+	</xacro:macro>
+</robot>

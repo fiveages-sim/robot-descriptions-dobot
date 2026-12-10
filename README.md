@@ -20,6 +20,35 @@ The CR5 is a 6-DOF collaborative robot arm with:
 - **Repeatability**: ±0.02 mm
 - **Multiple gripper support**: Robotiq 85, ChangingTek AG2F90-C, AG2F120S
 
+### Optional CR5 kinematic calibration
+
+With a `robot_common_launch` version that supports `kinematics.mdh`, pass a
+machine profile using `robot_profile:=/absolute/path/to/robot.local.yaml`. For one
+standalone CR5, use:
+
+```yaml
+kinematics:
+  mdh:
+    arm: []  # Standalone CR5; empty means use the nominal MDH table.
+```
+
+For `cr5_dual`, use `left` and/or `right` in place of `arm`. Each side falls back
+independently to the nominal table in [mdh.xacro](cr5_description/xacro/mdh.xacro)
+when its table is absent or empty. The nominal table was recovered from the original
+URDF joint origins and uses the same conversion as supplied calibration data.
+A supplied table must contain one absolute
+`[alpha_deg, a_mm, d_mm, theta_deg]` row per joint, in J1 through J6 order.
+An invalid table fails Xacro generation instead of falling back.
+
+The table must use Craig modified DH in the existing CR5 parent/child joint
+frames: `Rx(alpha) Tx(a) Rz(theta + q) Tz(d)`, with the existing joint direction
+and `q = 0` reference. The Xacro replaces the joint origins; it does not add a
+correction to the default TFs or change the flange-to-TCP or dual-arm mounting
+transforms. Do not feed an unverified controller export into this interface.
+First check the units, joint conventions and flange frame, then compare
+generated forward kinematics against the controller over several poses.
+This package does not read DH parameters from the controller.
+
 ## Features
 
 ### 🎨 High-Quality Visual Models

@@ -4,6 +4,7 @@
   <xacro:arg name="collider" default="convex"/>
   <xacro:arg name="type" default="empty"/>
   <xacro:arg name="scene" default=""/>
+  <xacro:arg name="arm_mdh" default=""/>
   <!-- false: ros2_control / 可视化；OCS2 planning 由 robot_common_launch 注入 eef_fixed_joints:=true -->
   <xacro:arg name="eef_fixed_joints" default="false"/>
 
@@ -58,12 +59,9 @@
     <xacro:property name="selected_scene" value="$(arg scene)"/>
   </xacro:if>
 
-  <!-- 从同目录下的tf_params.yaml文件加载tf参数 -->
-  <xacro:property name="tf_params" value="${xacro.load_yaml('$(find cr5_description)/xacro/tf_params.yaml')['tf_params']}"/>
-
   <xacro:include filename="$(find cr5_description)/xacro/arm.xacro"/>
 
-  <xacro:CR5 name="" collider="$(arg collider)" tf_params="${tf_params}"/>
+  <xacro:CR5 name="" collider="$(arg collider)" mdh="$(arg arm_mdh)"/>
 
   <xacro:include filename="$(find cr5_description)/xacro/grippers.xacro"/>
 </robot>
