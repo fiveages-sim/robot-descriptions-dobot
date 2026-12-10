@@ -38,7 +38,9 @@ when its table is absent or empty. The nominal table was recovered from the orig
 URDF joint origins and uses the same conversion as supplied calibration data.
 A supplied table must contain one absolute
 `[alpha_deg, a_mm, d_mm, theta_deg]` row per joint, in J1 through J6 order.
-An invalid table fails Xacro generation instead of falling back.
+All four columns are validated, but only `alpha_deg`, `a_mm`, and `d_mm`
+override the model. CR5 keeps the nominal `theta_deg` offsets. An invalid
+table fails Xacro generation instead of falling back.
 
 The table must use Craig modified DH in the existing CR5 parent/child joint
 frames: `Rx(alpha) Tx(a) Rz(theta + q) Tz(d)`, with the existing joint direction

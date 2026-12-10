@@ -69,11 +69,11 @@ class Cr5MdhTest(unittest.TestCase):
                 explicit = self.expand(package, **args)
                 self.assertEqual(ET.tostring(default), ET.tostring(explicit))
 
-    def test_joint_transform_matches_mdh_including_other_singular_case(self):
-        rows = ((35, 32, 15, 28), (-90, -24, 8, -90), *NOMINAL_ROWS[2:])
+    def test_joint_transform_uses_calibrated_geometry_and_nominal_theta(self):
+        rows = ((35, 32, 15, 28), (-90, -24, 8, 0), NOMINAL_ROWS[2], (30, -357, 141, 42), *NOMINAL_ROWS[4:])
         calibrated = self.expand("cr5_description", arm_mdh=table(rows))
-        for index, (alpha_deg, a, d, theta_deg) in enumerate(rows, 1):
-            alpha, theta = map(math.radians, (alpha_deg, theta_deg))
+        for index, (alpha_deg, a, d, _) in enumerate(rows, 1):
+            alpha, theta = map(math.radians, (alpha_deg, NOMINAL_ROWS[index - 1][3]))
             tf = origin(calibrated, f"joint{index}")
             roll, pitch, yaw = map(float, tf["rpy"].split())
             rotation = multiply(multiply(rz(yaw), ry(pitch)), rx(roll))
@@ -83,6 +83,19 @@ class Cr5MdhTest(unittest.TestCase):
                 map(float, tf["xyz"].split()),
                 (a * 0.001, -d * 0.001 * math.sin(alpha), d * 0.001 * math.cos(alpha)),
             )
+
+    def test_changing_only_theta_does_not_change_the_urdf(self):
+        nominal = table(NOMINAL_ROWS)
+        alternate = table([(*row[:3], row[3] + 17.5) for row in NOMINAL_ROWS])
+        for package, key in (
+            ("cr5_description", "arm_mdh"),
+            ("cr5_dual_description", "left_arm_mdh"),
+            ("cr5_dual_description", "right_arm_mdh"),
+        ):
+            with self.subTest(package=package, key=key):
+                before = self.expand(package, **{key: nominal})
+                after = self.expand(package, **{key: alternate})
+                self.assertEqual(ET.tostring(before), ET.tostring(after))
 
     def test_dual_left_and_right_are_independent(self):
         default = self.expand("cr5_dual_description")
