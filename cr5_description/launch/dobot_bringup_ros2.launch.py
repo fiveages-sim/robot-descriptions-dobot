@@ -13,6 +13,7 @@ def generate_launch_description():
     robot = LaunchConfiguration('robot')
     hardware = LaunchConfiguration('hardware')
     gripper_type = LaunchConfiguration('type')
+    robot_profile = LaunchConfiguration('robot_profile')
 
     # 获取 vla_http_bridge 配置文件路径
     vla_http_config = os.path.join(
@@ -31,6 +32,7 @@ def generate_launch_description():
             ('robot', robot),
             ('type', gripper_type),
             ('hardware', hardware),
+            ('robot_profile', robot_profile),
         ],
     )
 
@@ -49,6 +51,11 @@ def generate_launch_description():
             'hardware',
             default_value='mock_components',
             description='Hardware mode (mock_components / real)'
+        ),
+        DeclareLaunchArgument(
+            'robot_profile',
+            default_value='',
+            description='Optional machine profile YAML (e.g. CR5 MDH calibration)'
         ),
         # VLA HTTP Web API桥接节点
         launch_ros.actions.Node(

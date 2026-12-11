@@ -1,7 +1,13 @@
 <?xml version="1.0"?>
 <robot name="cr5_robot" xmlns:xacro="http://ros.org/wiki/xacro">
 	<xacro:property name="PI" value="3.1415926535897931"/>
-	<xacro:macro name="CR5" params="name collider:=convex tf_params">
+	<xacro:include filename="mdh.xacro"/>
+
+	<xacro:macro name="CR5" params="name collider:=convex mdh:='' mdh_arg:=arm_mdh">
+		<xacro:property name="mdh_rows" value="${[row.split(',') for row in mdh.split(';')] if mdh else cr5_nominal_mdh}"/>
+		<xacro:if value="${len(mdh_rows) != 6}">
+			<xacro:property name="invalid_mdh" value="${xacro.fatal(mdh_arg + ': expected six MDH rows (J1–J6)')}" lazy_eval="false"/>
+		</xacro:if>
 
 		<xacro:property name="prefix" value="${name + '_' if name else ''}"/>
 		<link name="${prefix}base_link">
@@ -67,7 +73,7 @@
 		</link>
 
 		<joint name="${prefix}joint1" type="revolute">
-			<origin xyz="${tf_params['joint1']['xyz']}" rpy="${tf_params['joint1']['rpy']}"/>
+			<xacro:cr5_joint_origin index="1" mdh_rows="${mdh_rows}" mdh_arg="${mdh_arg}"/>
 			<parent link="${prefix}base_link"/>
 			<child link="${prefix}Link1"/>
 			<axis xyz="0 0 1"/>
@@ -125,7 +131,7 @@
 		</link>
 
 		<joint name="${prefix}joint2" type="revolute">
-			<origin xyz="${tf_params['joint2']['xyz']}" rpy="${tf_params['joint2']['rpy']}"/>
+			<xacro:cr5_joint_origin index="2" mdh_rows="${mdh_rows}" mdh_arg="${mdh_arg}"/>
 			<parent link="${prefix}Link1"/>
 			<child link="${prefix}Link2"/>
 			<axis xyz="0 0 1"/>
@@ -183,7 +189,7 @@
 		</link>
 
 		<joint name="${prefix}joint3" type="revolute">
-			<origin xyz="${tf_params['joint3']['xyz']}" rpy="${tf_params['joint3']['rpy']}"/>
+			<xacro:cr5_joint_origin index="3" mdh_rows="${mdh_rows}" mdh_arg="${mdh_arg}"/>
 			<parent link="${prefix}Link2"/>
 			<child link="${prefix}Link3"/>
 			<axis xyz="0 0 1"/>
@@ -220,7 +226,7 @@
 		</link>
 
 		<joint name="${prefix}joint4" type="revolute">
-			<origin xyz="${tf_params['joint4']['xyz']}" rpy="${tf_params['joint4']['rpy']}"/>
+			<xacro:cr5_joint_origin index="4" mdh_rows="${mdh_rows}" mdh_arg="${mdh_arg}"/>
 			<parent link="${prefix}Link3"/>
 			<child link="${prefix}Link4"/>
 			<axis xyz="0 0 1"/>
@@ -256,7 +262,7 @@
 		</link>
 
 		<joint name="${prefix}joint5" type="revolute">
-			<origin xyz="${tf_params['joint5']['xyz']}" rpy="${tf_params['joint5']['rpy']}"/>
+			<xacro:cr5_joint_origin index="5" mdh_rows="${mdh_rows}" mdh_arg="${mdh_arg}"/>
 			<parent link="${prefix}Link4"/>
 			<child link="${prefix}Link5"/>
 			<axis xyz="0 0 1"/>
@@ -285,7 +291,7 @@
 		</link>
 
 		<joint name="${prefix}joint6" type="revolute">
-			<origin xyz="${tf_params['joint6']['xyz']}" rpy="${tf_params['joint6']['rpy']}"/>
+			<xacro:cr5_joint_origin index="6" mdh_rows="${mdh_rows}" mdh_arg="${mdh_arg}"/>
 			<parent link="${prefix}Link5"/>
 			<child link="${prefix}Link6"/>
 			<axis xyz="0 0 1"/>

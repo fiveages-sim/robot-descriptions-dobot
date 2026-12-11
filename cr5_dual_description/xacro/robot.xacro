@@ -4,6 +4,8 @@
   <xacro:arg name="collider" default="convex"/>
   <xacro:arg name="type" default="empty"/>
   <xacro:arg name="scene" default=""/>
+  <xacro:arg name="left_arm_mdh" default=""/>
+  <xacro:arg name="right_arm_mdh" default=""/>
 
   <!-- 与单臂一致：解析 type 得到 selected_gripper_type + selected_scene -->
   <xacro:property name="type_arg" value="$(arg type)"/>
@@ -34,8 +36,6 @@
   <xacro:if value="${'$(arg scene)' != ''}">
     <xacro:property name="selected_scene" value="$(arg scene)"/>
   </xacro:if>
-  <xacro:property name="tf_params" value="${xacro.load_yaml('$(find cr5_description)/xacro/tf_params.yaml')['tf_params']}"/>
-
   <link name="base_link">
     <visual>
       <geometry>
@@ -50,8 +50,10 @@
   </link>
 
   <xacro:include filename="$(find cr5_description)/xacro/arm.xacro"/>
-  <xacro:CR5 name="left" collider="$(arg collider)" tf_params="${tf_params}"/>
-  <xacro:CR5 name="right" collider="$(arg collider)" tf_params="${tf_params}"/>
+  <xacro:CR5 name="left" collider="$(arg collider)"
+             mdh="$(arg left_arm_mdh)" mdh_arg="left_arm_mdh"/>
+  <xacro:CR5 name="right" collider="$(arg collider)"
+             mdh="$(arg right_arm_mdh)" mdh_arg="right_arm_mdh"/>
 
   <!-- Initial guess; measure or adjust in RViz for final mounting pose -->
   <joint name="left_arm_mount" type="fixed">

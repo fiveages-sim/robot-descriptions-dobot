@@ -20,6 +20,79 @@ The CR5 is a 6-DOF collaborative robot arm with:
 - **Repeatability**: ±0.02 mm
 - **Multiple gripper support**: Robotiq 85, ChangingTek AG2F90-C, AG2F120S
 
+### Optional CR5 kinematic calibration
+
+#### Use a standalone calibration profile
+
+Save the calibration table as a YAML profile, for example
+`~/robot_profiles/cr5_mdh.yaml`. The example below uses nominal values.
+
+```yaml
+kinematics:
+  mdh:
+    arm:
+      # [alpha_deg, a_mm, d_mm, theta_deg]
+      - [  0,    0, 147,   0]
+      - [ 90,    0,   0, -90]
+      - [  0, -427,   0,   0]
+      - [  0, -357, 141, -90]
+      - [ 90,    0, 116,   0]
+      - [-90,    0, 105,   0]
+```
+
+Launch CR5 with the profile:
+
+```bash
+ros2 launch cr5_description dobot_bringup_ros2.launch.py \
+  robot:=cr5 robot_profile:="$HOME/robot_profiles/cr5_mdh.yaml"
+```
+
+For visualization only, you can pass the same file to:
+
+```bash
+ros2 launch robot_common_launch manipulator.launch.py \
+  robot:=cr5 robot_profile:="$HOME/robot_profiles/cr5_mdh.yaml"
+```
+
+For dual arms, launch with `robot:=cr5_dual` and use
+`kinematics.mdh.left` and/or `kinematics.mdh.right` instead of
+`kinematics.mdh.arm`. Each side falls back
+independently to the nominal table in [mdh.xacro](cr5_description/xacro/mdh.xacro)
+when its table is omitted or set to `[]`. The nominal table was recovered from
+the original URDF joint origins and uses the same conversion as supplied
+calibration data.
+
+#### Generate a URDF directly with Xacro (no profile)
+
+From this repository's root, with the ROS 2 workspace sourced:
+
+```bash
+xacro cr5_description/xacro/robot.xacro \
+  arm_mdh:='0,0,147,0;90,0,0,-90;0,-427,0,0;0,-357,141,-90;90,0,116,0;-90,0,105,0' \
+  > cr5.urdf
+```
+
+Use commas between columns and semicolons between rows, and quote the whole
+value. For `cr5_dual_description/xacro/robot.xacro`, the arguments are
+`left_arm_mdh` and `right_arm_mdh`.
+
+#### Table format and coordinate frames
+
+A supplied table must contain one absolute
+`[alpha_deg, a_mm, d_mm, theta_deg]` row per joint, in J1 through J6 order.
+All four columns are validated, but only `alpha_deg`, `a_mm`, and `d_mm`
+override the model. CR5 keeps the nominal `theta_deg` offsets. An invalid
+table fails Xacro generation instead of falling back.
+
+The table must use Craig modified DH in the existing CR5 parent/child joint
+frames: `Rx(alpha) Tx(a) Rz(theta + q) Tz(d)`, with the existing joint direction
+and `q = 0` reference. The Xacro replaces the joint origins; it does not add a
+correction to the default TFs or change the flange-to-TCP or dual-arm mounting
+transforms. Do not feed an unverified controller export into this interface.
+First check the units, joint conventions and flange frame, then compare
+generated forward kinematics against the controller over several poses.
+This package does not read DH parameters from the controller.
+
 ## Features
 
 ### 🎨 High-Quality Visual Models
